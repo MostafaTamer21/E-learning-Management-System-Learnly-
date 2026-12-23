@@ -1,0 +1,34 @@
+<app-page-header title="Student progress" subtitle="Completion, submissions and grades of your students"></app-page-header>
+
+<mat-form-field appearance="outline" class="search">
+  <mat-label>Course</mat-label>
+  <mat-select [(ngModel)]="courseId">
+    <mat-option value="">All my courses</mat-option>
+    @for (c of courses; track c.id) { <mat-option [value]="c.id">{{ c.title }}</mat-option> }
+  </mat-select>
+</mat-form-field>
+
+<div class="card table-card">
+  <table>
+    <tr><th>Student</th><th>Course</th><th>Materials completed</th><th>Assignments</th><th>Average grade</th></tr>
+    @for (r of rows; track $index) {
+      <tr>
+        <td><div class="user-cell"><div class="avatar small">{{ r.student.charAt(0) }}</div>{{ r.student }}</div></td>
+        <td>{{ r.course }}</td>
+        <td class="wide">
+          <div class="progress-row">
+            <mat-progress-bar mode="determinate" [value]="r.completion"></mat-progress-bar>
+            <span>{{ r.completion }}%</span>
+          </div>
+        </td>
+        <td>{{ r.submitted }}</td>
+        <td>
+          @if (r.average !== null) { <strong>{{ r.average }}%</strong> <span class="pill blue">{{ progress.letter(r.average) }}</span> } @else { – }
+        </td>
+      </tr>
+    }
+    @if (rows.length === 0) {
+      <tr><td colspan="5" class="muted">No students are enrolled in your courses yet.</td></tr>
+    }
+  </table>
+</div>

@@ -1,0 +1,41 @@
+<app-page-header title="Enrollments" subtitle="Assign students to courses so they can open the materials"></app-page-header>
+
+<div class="two-cols">
+  <div class="card">
+    <h3>Assign a student</h3>
+    <form [formGroup]="form" (ngSubmit)="assign()">
+      <mat-form-field appearance="outline">
+        <mat-label>Course</mat-label>
+        <mat-select id="course" formControlName="courseId">
+          @for (c of courses; track c.id) { <mat-option [value]="c.id">{{ c.title }}</mat-option> }
+        </mat-select>
+        <mat-error>Select a course</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Student</mat-label>
+        <mat-select id="student" formControlName="studentId">
+          @for (s of available; track s.id) { <mat-option [value]="s.id">{{ s.name }} ({{ s.email }})</mat-option> }
+        </mat-select>
+        <mat-error>Select a student</mat-error>
+      </mat-form-field>
+      <button mat-flat-button color="primary" class="full" type="submit" [disabled]="!form.valid">Assign to course</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Students in the selected course</h3>
+    @for (e of enrolled; track e.enrollment.id) {
+      <div class="list-row">
+        <div class="avatar">{{ e.student?.name?.charAt(0) }}</div>
+        <div class="grow">
+          <strong>{{ e.student?.name || 'Deleted user' }}</strong>
+          <div class="muted">{{ e.student?.email }}</div>
+        </div>
+        <button mat-stroked-button (click)="remove(e.enrollment)">Remove</button>
+      </div>
+    }
+    @if (enrolled.length === 0) {
+      <p class="muted">{{ courseId ? 'No students in this course yet.' : 'Select a course first.' }}</p>
+    }
+  </div>
+</div>

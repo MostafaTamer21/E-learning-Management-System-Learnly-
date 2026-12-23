@@ -1,0 +1,38 @@
+<div class="auth-page">
+  <div class="auth-box">
+    <div class="auth-brand"><span class="logo"><mat-icon>school</mat-icon></span> {{ appName }}</div>
+    <h2>Welcome back</h2>
+    <p class="muted">Sign in to your account</p>
+
+    @if (error) { <div class="alert">{{ error }}</div> }
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input matInput id="email" type="email" formControlName="email" />
+        <mat-error>
+          @if (loginForm.get('email')?.hasError('required')) { Email is required } @else { Enter a valid email }
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Password</mat-label>
+        <input matInput id="password" type="password" formControlName="password" />
+        <mat-error>
+          @if (loginForm.get('password')?.hasError('required')) { Password is required } @else { At least 6 characters }
+        </mat-error>
+      </mat-form-field>
+
+      <button mat-flat-button color="primary" class="full" type="submit" [disabled]="!loginForm.valid">Login</button>
+    </form>
+
+    <p class="center">No account yet? <a routerLink="/register">Create one</a></p>
+
+    <div class="demo">
+      <small>Try a demo account:</small>
+      <button mat-stroked-button type="button" (click)="fill('admin@learnly.com', 'admin123')">Admin</button>
+      <button mat-stroked-button type="button" (click)="fill('sara@learnly.com', 'pass1234')">Instructor</button>
+      <button mat-stroked-button type="button" (click)="fill('omar@learnly.com', 'pass1234')">Student</button>
+    </div>
+  </div>
+</div>

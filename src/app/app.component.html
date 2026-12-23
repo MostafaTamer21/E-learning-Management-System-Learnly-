@@ -1,0 +1,29 @@
+@if (user) {
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand"><span class="logo"><mat-icon>school</mat-icon></span> {{ appName }}</div>
+      <div class="nav-label">{{ user.role | uppercase }} menu</div>
+
+      <nav>
+        @for (item of menus[user.role]; track item.link) {
+          <a [routerLink]="item.link" [ngClass]="{ active: router.url.startsWith(item.link) }">
+            <mat-icon>{{ item.icon }}</mat-icon> {{ item.label }}
+          </a>
+        }
+      </nav>
+
+      <div class="user-box">
+        <div class="avatar">{{ user.name.charAt(0) }}</div>
+        <div class="user-info">
+          <strong>{{ user.name }}</strong>
+          <small>{{ user.role }}</small>
+        </div>
+        <button mat-icon-button (click)="auth.logout()" aria-label="Logout"><mat-icon>logout</mat-icon></button>
+      </div>
+    </aside>
+
+    <main class="main"><router-outlet></router-outlet></main>
+  </div>
+} @else {
+  <router-outlet></router-outlet>
+}

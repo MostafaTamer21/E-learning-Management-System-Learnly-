@@ -1,0 +1,43 @@
+<app-page-header title="Grading" subtitle="Review the work of your students"></app-page-header>
+
+<mat-checkbox color="primary" [(ngModel)]="onlyPending">Show only the submissions that need grading</mat-checkbox>
+
+<div class="stack">
+  @for (s of list; track s.id) {
+    <div class="card">
+      <div class="list-row no-border">
+        <div class="avatar">{{ s.studentName.charAt(0) }}</div>
+        <div class="grow">
+          <strong>{{ s.studentName }}</strong> · {{ assignmentOf(s)?.title }}
+          <div class="muted">{{ courseTitle(s) }}</div>
+        </div>
+        @if (s.score !== undefined) {
+          <span class="pill green">{{ s.score }} / {{ assignmentOf(s)?.maxPoints }}</span>
+        } @else {
+          <span class="pill yellow">Needs grading</span>
+        }
+        <button mat-stroked-button (click)="select(s)">{{ s.score === undefined ? 'Grade' : 'Edit grade' }}</button>
+      </div>
+      <p class="answer">{{ s.answer }}</p>
+
+      @if (selected === s) {
+        <form [formGroup]="gradeForm" (ngSubmit)="save()" class="inline-form">
+          <mat-form-field appearance="outline">
+            <mat-label>Score (max {{ assignmentOf(s)?.maxPoints }})</mat-label>
+            <input matInput type="number" formControlName="score" />
+            <mat-error>Enter a score between 0 and {{ assignmentOf(s)?.maxPoints }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="grow">
+            <mat-label>Feedback</mat-label>
+            <input matInput formControlName="feedback" />
+          </mat-form-field>
+          <button mat-flat-button color="primary" type="submit" [disabled]="!gradeForm.valid">Save</button>
+          <button mat-button type="button" (click)="selected = null">Cancel</button>
+        </form>
+      }
+    </div>
+  }
+  @if (list.length === 0) {
+    <div class="empty"><mat-icon>task_alt</mat-icon><p>Nothing to grade.</p></div>
+  }
+</div>

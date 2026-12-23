@@ -1,0 +1,54 @@
+<app-page-header title="Users" subtitle="Approve, deactivate or delete accounts"></app-page-header>
+
+<div class="toolbar">
+  <mat-form-field appearance="outline" class="search">
+    <mat-label>Search users</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput [(ngModel)]="search" placeholder="Name or email" />
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Status</mat-label>
+    <mat-select [(ngModel)]="filter">
+      <mat-option value="all">All users</mat-option>
+      <mat-option value="pending">Waiting for approval</mat-option>
+      <mat-option value="active">Active</mat-option>
+      <mat-option value="deactivated">Deactivated</mat-option>
+    </mat-select>
+  </mat-form-field>
+</div>
+
+<div class="card table-card">
+  <table>
+    <tr><th>User</th><th>Role</th><th>Status</th><th class="right">Actions</th></tr>
+    @for (u of shown; track u.id) {
+      <tr>
+        <td>
+          <div class="user-cell">
+            <div class="avatar small">{{ u.name.charAt(0) }}</div>
+            <div><strong>{{ u.name }}</strong><div class="muted">{{ u.email }}</div></div>
+          </div>
+        </td>
+        <td class="cap">{{ u.role }}</td>
+        <td>
+          <span class="pill" [ngClass]="{ green: u.status === 'active', yellow: u.status === 'pending', red: u.status === 'deactivated' }">{{ u.status }}</span>
+        </td>
+        <td class="right">
+          @if (u.id !== myId) {
+            @if (u.status === 'pending') { <button mat-flat-button color="primary" (click)="setStatus(u, 'active')">Approve</button> }
+            @if (u.status === 'active') { <button mat-stroked-button (click)="setStatus(u, 'deactivated')">Deactivate</button> }
+            @if (u.status === 'deactivated') { <button mat-stroked-button (click)="setStatus(u, 'active')">Activate</button> }
+            @if (deletingId === u.id) {
+              <button mat-flat-button color="primary" (click)="remove(u)">Confirm delete</button>
+              <button mat-stroked-button (click)="deletingId = ''">Cancel</button>
+            } @else {
+              <button mat-icon-button (click)="deletingId = u.id || ''" aria-label="Delete"><mat-icon>delete</mat-icon></button>
+            }
+          }
+        </td>
+      </tr>
+    }
+    @if (shown.length === 0) {
+      <tr><td colspan="4" class="muted">No users found.</td></tr>
+    }
+  </table>
+</div>

@@ -1,0 +1,83 @@
+@if (!loaded) {
+  <p class="muted">Loading…</p>
+} @else if (!allowed) {
+  <div class="empty">
+    <mat-icon>lock</mat-icon>
+    <h2>Course not available</h2>
+    <p class="muted">This course does not exist or you do not have access to it.</p>
+    <a mat-flat-button color="primary" routerLink="/courses">Back to courses</a>
+  </div>
+} @else {
+  <div class="card course-hero">
+    <div>
+      <span class="pill" [ngClass]="course!.status === 'active' ? 'green' : 'gray'">{{ course!.status }}</span>
+      <h1>{{ course!.title }}</h1>
+      <p>{{ course!.description }}</p>
+      <small><mat-icon class="small">person</mat-icon> {{ course!.instructorName }}</small>
+    </div>
+    @if (isStudent) {
+      <div class="hero-progress">
+        <div class="big-number">{{ percent }}%</div>
+        <small>of the materials completed</small>
+        <mat-progress-bar mode="determinate" [value]="percent"></mat-progress-bar>
+      </div>
+    }
+  </div>
+
+  <h2>Materials</h2>
+  <div class="card">
+    @for (m of courseMaterials; track m.id; let i = $index) {
+      <div class="list-row">
+        @if (isStudent) {
+          <mat-checkbox color="primary" [checked]="isDone(m)" (change)="toggleDone(m)"></mat-checkbox>
+        }
+        <div class="icon-box"><mat-icon>description</mat-icon></div>
+        <a class="grow" [href]="m.url" target="_blank" [ngClass]="{ done: isDone(m) }">{{ i + 1 }}. {{ m.title }}</a>
+        <mat-icon class="muted">open_in_new</mat-icon>
+      </div>
+    }
+    @if (courseMaterials.length === 0) {
+      <p class="muted">No materials yet.</p>
+    }
+  </div>
+
+  <h2>Assignments</h2>
+  @for (a of courseAssignments; track a.id) {
+    <div class="card">
+      <div class="list-row no-border">
+        <div class="icon-box"><mat-icon>assignment</mat-icon></div>
+        <div class="grow">
+          <strong>{{ a.title }}</strong>
+          <div class="muted" [ngStyle]="{ color: a.dueDate < today ? '#b42318' : '' }">Due {{ a.dueDate | date: 'mediumDate' }} · {{ a.maxPoints }} points</div>
+        </div>
+        @if (isStudent) {
+          @if (statusOf(a) === 'none') {
+            <button mat-flat-button color="primary" (click)="openAnswer(a)">{{ openAssignmentId === a.id ? 'Close' : 'Submit' }}</button>
+          } @else if (statusOf(a) === 'submitted') {
+            <span class="pill yellow">Submitted</span>
+          } @else {
+            <span class="pill green">{{ scoreOf(a) }} / {{ a.maxPoints }}</span>
+          }
+        }
+      </div>
+      <p>{{ a.description }}</p>
+      @if (submissionOf(a)?.feedback) {
+        <p class="feedback"><mat-icon class="small">chat</mat-icon> {{ submissionOf(a)!.feedback }}</p>
+      }
+
+      @if (isStudent && openAssignmentId === a.id) {
+        <form [formGroup]="answerForm" (ngSubmit)="send(a)">
+          <mat-form-field appearance="outline">
+            <mat-label>Your answer</mat-label>
+            <textarea matInput rows="4" formControlName="answer"></textarea>
+            <mat-error>Write at least 10 characters</mat-error>
+          </mat-form-field>
+          <button mat-flat-button color="primary" type="submit" [disabled]="!answerForm.valid">Send answer</button>
+        </form>
+      }
+    </div>
+  }
+  @if (courseAssignments.length === 0) {
+    <p class="muted">No assignments yet.</p>
+  }
+}

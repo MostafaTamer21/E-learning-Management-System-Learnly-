@@ -1,0 +1,101 @@
+<app-page-header [title]="'Hello, ' + user.name" [subtitle]="(today | date: 'fullDate') || ''"></app-page-header>
+
+<div class="stats">
+  @for (s of stats; track s.label) {
+    <app-stat-card [label]="s.label" [value]="s.value" [icon]="s.icon"></app-stat-card>
+  }
+</div>
+
+@switch (user.role) {
+  @case ('student') {
+    <div class="two-cols">
+      <div class="card">
+        <h3>Continue learning</h3>
+        @for (c of myCourses; track c.id) {
+          <div class="list-row clickable" (click)="open(c.id!)">
+            <div class="icon-box"><mat-icon>auto_stories</mat-icon></div>
+            <div class="grow">
+              <strong>{{ c.title }}</strong>
+              <div class="progress-row">
+                <mat-progress-bar mode="determinate" [value]="completion(c)"></mat-progress-bar>
+                <span>{{ completion(c) }}%</span>
+              </div>
+            </div>
+          </div>
+        }
+        @if (myCourses.length === 0) {
+          <p class="muted">You are not enrolled in a course yet. An administrator will add you.</p>
+        }
+      </div>
+      <div class="card">
+        <h3>Assignments to do</h3>
+        @for (a of todo; track a.id) {
+          <div class="list-row clickable" (click)="open(a.courseId)">
+            <div class="icon-box"><mat-icon>assignment</mat-icon></div>
+            <div class="grow">
+              <strong>{{ a.title }}</strong>
+              <div class="muted">{{ courseTitle(a.courseId) }} · due {{ a.dueDate | date: 'MMM d' }}</div>
+            </div>
+          </div>
+        }
+        @if (todo.length === 0) {
+          <p class="muted">You are all caught up!</p>
+        }
+      </div>
+    </div>
+  }
+
+  @case ('instructor') {
+    <div class="two-cols">
+      <div class="card">
+        <h3>Waiting for grading</h3>
+        @for (s of toGrade; track s.id) {
+          <div class="list-row">
+            <div class="avatar">{{ s.studentName.charAt(0) }}</div>
+            <div class="grow">
+              <strong>{{ s.studentName }}</strong>
+              <div class="muted">{{ courseTitle(s.courseId) }}</div>
+            </div>
+          </div>
+        }
+        @if (toGrade.length === 0) {
+          <p class="muted">Nothing to grade.</p>
+        }
+        <a mat-stroked-button routerLink="/grading">Open grading</a>
+      </div>
+      <div class="card">
+        <h3>My courses</h3>
+        @for (c of teaching; track c.id) {
+          <div class="list-row clickable" (click)="open(c.id!)">
+            <div class="icon-box"><mat-icon>auto_stories</mat-icon></div>
+            <div class="grow"><strong>{{ c.title }}</strong></div>
+            <span class="pill" [ngClass]="c.status === 'active' ? 'green' : 'gray'">{{ c.status }}</span>
+          </div>
+        }
+        @if (teaching.length === 0) {
+          <p class="muted">You have no courses yet.</p>
+        }
+        <a mat-flat-button color="primary" routerLink="/courses/new">New course</a>
+      </div>
+    </div>
+  }
+
+  @default {
+    <div class="card">
+      <h3>Accounts waiting for approval</h3>
+      @for (u of pending; track u.id) {
+        <div class="list-row">
+          <div class="avatar">{{ u.name.charAt(0) }}</div>
+          <div class="grow">
+            <strong>{{ u.name }}</strong>
+            <div class="muted">{{ u.email }} · <span class="cap">{{ u.role }}</span></div>
+          </div>
+          <button mat-flat-button color="primary" (click)="approve(u)">Approve</button>
+        </div>
+      }
+      @if (pending.length === 0) {
+        <p class="muted">No pending accounts.</p>
+      }
+    </div>
+  }
+}

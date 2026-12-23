@@ -1,0 +1,28 @@
+<app-page-header [title]="user.role === 'admin' ? 'All courses' : 'My courses'" subtitle="Browse and open your courses">
+  @if (user.role !== 'student') {
+    <a mat-flat-button color="primary" routerLink="/courses/new"><mat-icon>add</mat-icon> New course</a>
+  }
+</app-page-header>
+
+<mat-form-field appearance="outline" class="search">
+  <mat-label>Search courses</mat-label>
+  <mat-icon matPrefix>search</mat-icon>
+  <input matInput [(ngModel)]="search" placeholder="Title or instructor" />
+</mat-form-field>
+
+<div class="grid">
+  @for (c of filtered; track c.id) {
+    <app-course-card
+      [course]="c" [materialsCount]="materialsOf(c).length"
+      [progress]="user.role === 'student' ? completion(c) : null"
+      (opened)="open($event)">
+      @if (user.role !== 'student') {
+        <a mat-stroked-button [routerLink]="['/courses', c.id, 'edit']">Edit</a>
+        <button mat-stroked-button (click)="toggleArchive(c)">{{ c.status === 'active' ? 'Archive' : 'Restore' }}</button>
+      }
+    </app-course-card>
+  }
+  @if (filtered.length === 0) {
+    <div class="empty"><mat-icon>menu_book</mat-icon><p>No courses found.</p></div>
+  }
+</div>

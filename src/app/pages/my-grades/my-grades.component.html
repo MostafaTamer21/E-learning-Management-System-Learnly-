@@ -1,0 +1,43 @@
+<app-page-header title="My grades" subtitle="Your progress and results"></app-page-header>
+
+<div class="stats">
+  <app-stat-card label="Average grade" [value]="average === null ? '–' : average + '% (' + progress.letter(average) + ')'" icon="grade"></app-stat-card>
+  <app-stat-card label="Courses" [value]="courseRows.length" icon="menu_book"></app-stat-card>
+  <app-stat-card label="Submitted work" [value]="gradeRows.length" icon="assignment_turned_in"></app-stat-card>
+</div>
+
+<div class="card">
+  <h3>Course completion</h3>
+  @for (c of courseRows; track c.title) {
+    <div class="list-row">
+      <strong class="label">{{ c.title }}</strong>
+      <div class="grow progress-row">
+        <mat-progress-bar mode="determinate" [value]="c.completion"></mat-progress-bar>
+        <span>{{ c.completion }}%</span>
+      </div>
+      <span class="pill" [ngClass]="c.completion >= 100 ? 'green' : 'yellow'">{{ c.completion >= 100 ? 'Completed' : 'In progress' }}</span>
+    </div>
+  }
+  @if (courseRows.length === 0) {
+    <p class="muted">You are not enrolled in a course yet.</p>
+  }
+</div>
+
+<div class="card table-card">
+  <h3>Assignments</h3>
+  <table>
+    <tr><th>Assignment</th><th>Course</th><th>Score</th><th>Grade</th><th>Feedback</th></tr>
+    @for (g of gradeRows; track $index) {
+      <tr>
+        <td><strong>{{ g.title }}</strong></td>
+        <td>{{ g.course }}</td>
+        <td>{{ g.score === undefined ? 'Waiting for grading' : g.score + ' / ' + g.max }}</td>
+        <td><span class="pill blue">{{ progress.letter(g.percent) }}</span></td>
+        <td class="muted">{{ g.feedback || '—' }}</td>
+      </tr>
+    }
+    @if (gradeRows.length === 0) {
+      <tr><td colspan="5" class="muted">No submissions yet.</td></tr>
+    }
+  </table>
+</div>

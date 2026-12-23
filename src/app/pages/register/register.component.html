@@ -1,0 +1,54 @@
+<div class="auth-page">
+  <div class="auth-box">
+    <div class="auth-brand"><span class="logo"><mat-icon>school</mat-icon></span> {{ appName }}</div>
+    <h2>Register</h2>
+    <p class="muted">It only takes a minute</p>
+
+    @if (error) { <div class="alert">{{ error }}</div> }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <mat-form-field appearance="outline">
+        <mat-label>I am a</mat-label>
+        <mat-select formControlName="role">
+          <mat-option value="student">Student</mat-option>
+          <mat-option value="instructor">Instructor</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Full name</mat-label>
+        <input matInput id="name" formControlName="name" />
+        <mat-error>@if (form.get('name')?.hasError('required')) { Name is required } @else { At least 3 characters }</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input matInput id="email" type="email" formControlName="email" />
+        <mat-error>@if (form.get('email')?.hasError('required')) { Email is required } @else { Enter a valid email }</mat-error>
+      </mat-form-field>
+
+      <div class="two">
+        <mat-form-field appearance="outline">
+          <mat-label>Password</mat-label>
+          <input matInput id="password" type="password" formControlName="password" />
+          <mat-error>
+            @if (form.get('password')?.hasError('required')) { Password is required }
+            @else if (form.get('password')?.hasError('minlength')) { At least 6 characters }
+            @else { Use letters and numbers }
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Confirm</mat-label>
+          <input matInput id="confirm" type="password" formControlName="confirm" />
+          <mat-error>Please confirm the password</mat-error>
+        </mat-form-field>
+      </div>
+
+      <mat-checkbox color="primary" formControlName="terms">I accept the terms and conditions</mat-checkbox>
+
+      <button mat-flat-button color="primary" class="full submit" type="submit" [disabled]="!form.valid">Create account</button>
+    </form>
+
+    <p class="center">Already registered? <a routerLink="/login">Sign in</a></p>
+  </div>
+</div>

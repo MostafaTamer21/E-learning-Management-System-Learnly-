@@ -1,0 +1,66 @@
+<app-page-header title="Assignments" subtitle="Create the assessments of your courses"></app-page-header>
+
+@if (courses.length === 0) {
+  <div class="empty"><mat-icon>assignment</mat-icon><p>You have no courses yet.</p><a mat-flat-button color="primary" routerLink="/courses/new">Create a course</a></div>
+} @else {
+  <mat-form-field appearance="outline" class="search">
+    <mat-label>Course</mat-label>
+    <mat-select [(ngModel)]="selectedCourseId">
+      @for (c of courses; track c.id) { <mat-option [value]="c.id">{{ c.title }}</mat-option> }
+    </mat-select>
+  </mat-form-field>
+
+  <div class="two-cols">
+    <div class="card">
+      <h3>Assignments of this course</h3>
+      @for (a of courseAssignments; track a.id) {
+        <div class="list-row">
+          <div class="icon-box"><mat-icon>assignment</mat-icon></div>
+          <div class="grow">
+            <strong>{{ a.title }}</strong>
+            <div class="muted">Due {{ a.dueDate | date: 'mediumDate' }} · {{ a.maxPoints }} points</div>
+            <div>{{ a.description }}</div>
+          </div>
+          @if (deletingId === a.id) {
+            <button mat-flat-button color="primary" (click)="remove(a)">Confirm</button>
+            <button mat-stroked-button (click)="deletingId = ''">Cancel</button>
+          } @else {
+            <button mat-icon-button (click)="deletingId = a.id || ''" aria-label="Delete"><mat-icon>delete</mat-icon></button>
+          }
+        </div>
+      }
+      @if (courseAssignments.length === 0) {
+        <p class="muted">No assignments yet.</p>
+      }
+    </div>
+
+    <div class="card">
+      <h3>New assignment</h3>
+      <form [formGroup]="form" (ngSubmit)="add()">
+        <mat-form-field appearance="outline">
+          <mat-label>Title</mat-label>
+          <input matInput id="atitle" formControlName="title" />
+          <mat-error>At least 3 characters</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Instructions</mat-label>
+          <textarea matInput id="adesc" rows="3" formControlName="description"></textarea>
+          <mat-error>At least 10 characters</mat-error>
+        </mat-form-field>
+        <div class="two">
+          <mat-form-field appearance="outline">
+            <mat-label>Due date</mat-label>
+            <input matInput id="adue" type="date" formControlName="dueDate" />
+            <mat-error>Required</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Max points</mat-label>
+            <input matInput type="number" formControlName="maxPoints" />
+            <mat-error>Between 1 and 1000</mat-error>
+          </mat-form-field>
+        </div>
+        <button mat-flat-button color="primary" class="full" type="submit" [disabled]="!form.valid">Add assignment</button>
+      </form>
+    </div>
+  </div>
+}
